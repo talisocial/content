@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>סטודיו תוכן — ניהול תוכן שיווקי</title>
+<meta name="description" content="מערכת אישית לניהול תוכן שיווקי חודשי" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fbf7f4;
+    --surface: #ffffff;
+    --surface-2: #f6efe9;
+    --border: #ece2da;
+    --fg: #2b2422;
+    --muted: #8a7f78;
+    --primary: #c9748a;
+    --primary-fg: #ffffff;
+    --whatsapp: #5fa074;
+    --whatsapp-bg: #e6f1e8;
+    --quiz: #6b8cae;
+    --quiz-bg: #e6edf4;
+    --course: #c9748a;
+    --course-bg: #f7e6ec;
+    --status-idea: #b8a99e;
+    --status-writing: #d4a373;
+    --status-ready: #6b8cae;
+    --status-published: #5fa074;
+    --shadow: 0 1px 3px rgba(60, 40, 35, 0.06), 0 8px 24px -12px rgba(60, 40, 35, 0.08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Assistant', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .display { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; }
+  h1, h2, h3 { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; margin: 0; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 17px; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(251, 247, 244, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Frank Ruhl Libre', serif; font-size: 20px;
+  }
+  .logo-text { line-height: 1.1; }
+  .logo-text .t1 { font-family: 'Frank Ruhl Libre', serif; font-size: 18px; }
+  .logo-text .t2 { font-size: 11px; color: var(--muted); }
+
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button {
+    background: transparent; border: none;
+    padding: 8px 14px; border-radius: 8px;
+    color: var(--muted); font-size: 14px; font-weight: 500;
+    transition: all 0.15s;
+  }
+  nav button:hover { background: var(--surface-2); color: var(--fg); }
+  nav button.active { background: var(--surface-2); color: var(--fg); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 16px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 768px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 22px; }
+  }
+  @media (max-width: 480px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .stat { padding: 18px; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0.02em; }
+  .stat-value { font-family: 'Frank Ruhl Libre', serif; font-size: 32px; margin-top: 6px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+  }
+  .badge-whatsapp { background: var(--whatsapp-bg); color: var(--whatsapp); }
+  .badge-quiz { background: var(--quiz-bg); color: var(--quiz); }
+  .badge-course { background: var(--course-bg); color: var(--course); }
+  .badge-status-רעיון { background: #f1ece8; color: var(--status-idea); }
+  .badge-status-בכתיבה { background: #faf0e3; color: var(--status-writing); }
+  .badge-status-מוכן { background: #e6edf4; color: var(--status-ready); }
+  .badge-status-פורסם { background: #e6f1e8; color: var(--status-published); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-whatsapp { background: var(--whatsapp); }
+  .dot-quiz { background: var(--quiz); }
+  .dot-course { background: var(--course); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); font-size: 14px; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-primary:hover { background: #b85f76; }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .btn-icon { padding: 6px 10px; }
+
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-head { font-size: 12px; color: var(--muted); text-align: center; padding: 6px 0; font-weight: 600; }
+  .cal-cell {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px; min-height: 90px;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .cal-cell:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .cal-cell.empty { background: transparent; border: none; cursor: default; }
+  .cal-cell.today { border-color: var(--primary); border-width: 2px; }
+  .cal-day-num { font-family: 'Frank Ruhl Libre', serif; font-size: 18px; }
+  .cal-topic { font-size: 11px; color: var(--muted); }
+  .cal-dots { display: flex; gap: 3px; margin-top: auto; flex-wrap: wrap; }
+  .cal-count { font-size: 10px; color: var(--muted); margin-right: auto; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; color: var(--muted); font-size: 12px; position: sticky; top: 0; }
+  tr:hover td { background: var(--surface-2); }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters select, .filters input {
+    padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--fg);
+  }
+
+  /* Day */
+  .reel-card { margin-bottom: 12px; }
+  .reel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--fg);
+  }
+  .field textarea { min-height: 60px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(40, 25, 30, 0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px; backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--surface); border-radius: 16px; padding: 24px;
+    width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+
+  .day-strategy {
+    padding: 12px 14px; background: var(--surface-2); border-radius: 10px;
+    font-size: 13px; color: var(--muted); margin-bottom: 14px;
+  }
+  .day-strategy strong { color: var(--fg); font-weight: 600; }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--fg); color: white; padding: 10px 18px; border-radius: 8px;
+    font-size: 14px; z-index: 200; opacity: 0; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+
+  .month-nav { display: flex; align-items: center; gap: 12px; }
+  .month-nav button {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .month-nav button:hover { background: var(--surface-2); }
+
+  .item-row { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--surface); }
+  .item-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+  .item-row-hook { font-weight: 500; }
+  .item-row-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">ס</div>
+      <div class="logo-text">
+        <div class="t1">סטודיו תוכן</div>
+        <div class="t2">ניהול חודשי</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-route="dashboard" class="active">דשבורד</button>
+      <button data-route="calendar">לוח שנה</button>
+      <button data-route="table">טבלת שליטה</button>
+      <button data-route="day">תכנון יומי</button>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+// =========== CONSTANTS ===========
+const TOPICS = ["רעיון", "טעות", "פחד", "מיתוס", "כאב עמוק", "פתרון"];
+const ANGLES = ["פחד", "סקרנות", "טעות", "שנאת הפסד", "שובר מיתוס", "אישי", "פרקטי", "תוצאה", "כאב", "השוואה"];
+const CONTENT_TYPES = ["ריל", "סטורי", "פוסט", "קרוסלה"];
+const GOALS = ["קבוצת וואטסאפ", "רשימת תפוצה", "דף מכירה לקורס"];
+const STATUSES = ["רעיון", "בכתיבה", "מוכן", "פורסם"];
+const PROMOTIONS = ["whatsapp", "quiz", "course"];
+const PROMOTION_META = {
+  whatsapp: { label: "וואטסאפ", defaultGoal: "קבוצת וואטסאפ", defaultCta: "הצטרפי לקהילת הוואטסאפ — קישור בביו" },
+  quiz: { label: "שאלון", defaultGoal: "רשימת תפוצה", defaultCta: "מלאי את השאלון ותגלי איזה מוצר מתאים לך" },
+  course: { label: "קורס", defaultGoal: "דף מכירה לקורס", defaultCta: "קורס ב־27₪ — בחרי רעיון תוך 60 דק׳" },
+};
+const DAY_STRATEGY = {
+  0: { topic: "פתרון", promotion: "course", label: "פתרון → קורס" },
+  1: { topic: "רעיון", promotion: "whatsapp", label: "רעיונות → וואטסאפ" },
+  2: { topic: "טעות", promotion: "quiz", label: "טעויות → שאלון" },
+  3: { topic: "פחד", promotion: "quiz", label: "פחדים → שאלון" },
+  4: { topic: "מיתוס", promotion: "whatsapp", label: "מיתוסים → וואטסאפ" },
+  6: { topic: "כאב עמוק", promotion: "quiz", label: "כאב עמוק → שאלון" },
+};
+const DAYS_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+const MONTHS_HE = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+
+// =========== UTILS ===========
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const uid = () => Math.random().toString(36).slice(2,10);
+const escapeHtml = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// =========== STORE ===========
+const STORAGE_KEY = 'studio-tochen-v1';
+let state = {
+  items: [],
+  route: 'dashboard',
+  selectedDate: ymd(new Date()),
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+  filters: { month: '', promotion: '', topic: '', status: '', search: '' },
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { state.items = JSON.parse(raw); return; }
+  } catch(e) {}
+  seed();
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); }
+
+function seed() {
+  // Find this week's Sunday
+  const today = new Date();
+  const sunday = new Date(today);
+  sunday.setDate(today.getDate() - today.getDay());
+  const samples = [
+    { dayOffset: 0, topic: "פתרון", angle: "פרקטי", contentType: "ריל", hook: "איך לבחור רעיון למוצר דיגיטלי תוך 60 דקות", promotion: "course", keyword: "מוצר דיגיטלי", reelSlot: 1 },
+    { dayOffset: 1, topic: "רעיון", angle: "סקרנות", contentType: "ריל", hook: "75 רעיונות למוצרים דיגיטליים שאת יכולה למכור כבר השבוע", promotion: "whatsapp", keyword: "רעיונות מוצרים", reelSlot: 1 },
+    { dayOffset: 2, topic: "טעות", angle: "שנאת הפסד", contentType: "ריל", hook: "הטעות הכי נפוצה שגורמת לבעלות עסקים להישאר תקועות במכירת זמן", promotion: "quiz", keyword: "מכירת זמן", reelSlot: 1 },
+    { dayOffset: 3, topic: "פחד", angle: "אישי", contentType: "ריל", hook: "הפחד שמנע ממני להשיק מוצר דיגיטלי במשך שנתיים", promotion: "quiz", keyword: "פחד מהשקה", reelSlot: 1 },
+    { dayOffset: 4, topic: "מיתוס", angle: "שובר מיתוס", contentType: "ריל", hook: "המיתוס שמוצר דיגיטלי חייב להיות קורס ענק עם 50 שיעורים", promotion: "whatsapp", keyword: "מיתוסים מוצר דיגיטלי", reelSlot: 1 },
+    { dayOffset: 6, topic: "כאב עמוק", angle: "כאב", contentType: "ריל", hook: "כשאת מבינה שעוד שנה של מכירת שעות = אפס נכס", promotion: "quiz", keyword: "נכס דיגיטלי", reelSlot: 1 },
+  ];
+  state.items = samples.map(s => {
+    const d = new Date(sunday); d.setDate(sunday.getDate() + s.dayOffset);
+    const meta = PROMOTION_META[s.promotion];
+    return {
+      id: uid(), date: ymd(d), topic: s.topic, angle: s.angle, contentType: s.contentType,
+      hook: s.hook, promotion: s.promotion, cta: meta.defaultCta, keyword: s.keyword,
+      goal: meta.defaultGoal, status: "רעיון", notes: "", reelSlot: s.reelSlot,
+    };
+  });
+  save();
+}
+
+// =========== RENDER ===========
+function navigate(route, opts = {}) {
+  state.route = route;
+  if (opts.date) state.selectedDate = opts.date;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.route === route));
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (state.route === 'dashboard') app.innerHTML = renderDashboard();
+  else if (state.route === 'calendar') app.innerHTML = renderCalendar();
+  else if (state.route === 'table') app.innerHTML = renderTable();
+  else if (state.route === 'day') app.innerHTML = renderDay();
+  attachHandlers();
+}
+
+// ---- Dashboard ----
+function renderDashboard() {
+  const now = new Date();
+  const monthItems = state.items.filter(i => {
+    const d = parseYmd(i.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const planned = monthItems.length;
+  const ready = monthItems.filter(i => i.status === "מוכן").length;
+  const published = monthItems.filter(i => i.status === "פורסם").length;
+  const wa = monthItems.filter(i => i.promotion === 'whatsapp').length;
+  const qz = monthItems.filter(i => i.promotion === 'quiz').length;
+  const co = monthItems.filter(i => i.promotion === 'course').length;
+  const todayStr = ymd(now);
+  const todayItems = state.items.filter(i => i.date === todayStr);
+  const strat = DAY_STRATEGY[now.getDay()];
+
+  return `
+    <div style="margin-bottom: 28px;">
+      <h1>שלום 👋</h1>
+      <p style="color: var(--muted); margin: 6px 0 0;">${DAYS_HE[now.getDay()]}, ${now.getDate()} ב${MONTHS_HE[now.getMonth()]} ${now.getFullYear()}</p>
+    </div>
+
+    <h2 style="margin-bottom: 14px;">סטטיסטיקה החודש</h2>
+    <div class="grid grid-3" style="margin-bottom: 24px;">
+      <div class="card stat"><div class="stat-label">מתוכנן</div><div class="stat-value">${planned}</div></div>
+      <div class="card stat"><div class="stat-label">מוכן</div><div class="stat-value">${ready}</div></div>
+      <div class="card stat"><div class="stat-label">פורסם</div><div class="stat-value">${published}</div></div>
+    </div>
+
+    <h2 style="margin-bottom: 14px;">פילוח לפי קידום</h2>
+    <div class="grid grid-3" style="margin-bottom: 32px;">
+      <div class="card stat"><div class="stat-label"><span class="dot dot-whatsapp"></span> וואטסאפ</div><div class="stat-value">${wa}</div></div>
+      <div class="card stat"><div class="stat-label"><span class="dot dot-quiz"></span> שאלון</div><div class="stat-value">${qz}</div></div>
+      <div class="card stat"><div class="stat-label"><span class="dot dot-course"></span> קורס</div><div class="stat-value">${co}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>התוכן של היום</h2>
+        <button class="btn btn-primary" onclick="openItemDialog(null, '${todayStr}')">+ הוספת תוכן</button>
+      </div>
+      ${strat ? `<div class="day-strategy">📌 אסטרטגיית היום: <strong>${strat.label}</strong></div>` : '<div class="day-strategy">יום חופשי 🌿</div>'}
+      ${todayItems.length === 0
+        ? `<div class="empty-state">עדיין אין תוכן ליום הזה. <button class="btn btn-sm" onclick="navigate('day')">תכנון יומי →</button></div>`
+        : todayItems.map(itemRowHtml).join('')}
+    </div>
+  `;
+}
+
+function itemRowHtml(item) {
+  const meta = PROMOTION_META[item.promotion];
+  return `
+    <div class="item-row" onclick="openItemDialog('${item.id}')">
+      <div class="item-row-head">
+        <div class="item-row-hook">${item.reelSlot ? `ריל ${item.reelSlot} · ` : ''}${escapeHtml(item.hook) || '<em style="color:var(--muted)">ללא הוק</em>'}</div>
+        <div style="display:flex; gap:6px;">
+          <span class="badge badge-${item.promotion}">${meta.label}</span>
+          <span class="badge badge-status-${item.status}">${item.status}</span>
+        </div>
+      </div>
+      <div class="item-row-meta">${item.topic} · ${item.angle} · ${item.contentType}${item.keyword ? ' · 🔑 ' + escapeHtml(item.keyword) : ''}</div>
+    </div>
+  `;
+}
+
+// ---- Calendar ----
+function renderCalendar() {
+  const y = state.calYear, m = state.calMonth;
+  const first = new Date(y, m, 1);
+  const last = new Date(y, m + 1, 0);
+  const startPad = first.getDay();
+  const cells = [];
+  for (let i = 0; i < startPad; i++) cells.push(null);
+  for (let d = 1; d <= last.getDate(); d++) cells.push(new Date(y, m, d));
+  const todayStr = ymd(new Date());
+
+  return `
+    <div class="section-title">
+      <h1>${MONTHS_HE[m]} ${y}</h1>
+      <div class="month-nav">
+        <button onclick="changeMonth(1)">›</button>
+        <button onclick="changeMonth(0)" class="btn btn-sm" style="width:auto; padding: 5px 12px;">היום</button>
+        <button onclick="changeMonth(-1)">‹</button>
+      </div>
+    </div>
+    <div class="legend" style="margin-bottom: 14px;">
+      <span class="legend-item"><span class="dot dot-whatsapp"></span>וואטסאפ</span>
+      <span class="legend-item"><span class="dot dot-quiz"></span>שאלון</span>
+      <span class="legend-item"><span class="dot dot-course"></span>קורס</span>
+    </div>
+    <div class="cal-grid">
+      ${DAYS_HE.map(d => `<div class="cal-head">${d}</div>`).join('')}
+      ${cells.map(d => {
+        if (!d) return '<div class="cal-cell empty"></div>';
+        const ds = ymd(d);
+        const items = state.items.filter(i => i.date === ds);
+        const strat = DAY_STRATEGY[d.getDay()];
+        const promos = [...new Set(items.map(i => i.promotion))];
+        return `
+          <div class="cal-cell ${ds === todayStr ? 'today' : ''}" onclick="navigate('day', {date: '${ds}'})">
+            <div class="cal-day-num">${d.getDate()}</div>
+            ${strat ? `<div class="cal-topic">${strat.topic}</div>` : ''}
+            <div class="cal-dots">
+              ${promos.map(p => `<span class="dot dot-${p}"></span>`).join('')}
+              ${items.length ? `<span class="cal-count">${items.length}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function changeMonth(delta) {
+  if (delta === 0) {
+    const n = new Date();
+    state.calMonth = n.getMonth(); state.calYear = n.getFullYear();
+  } else {
+    state.calMonth += delta;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  }
+  render();
+}
+
+// ---- Table ----
+function renderTable() {
+  const f = state.filters;
+  let items = [...state.items].sort((a,b) => a.date.localeCompare(b.date));
+  if (f.month) items = items.filter(i => i.date.startsWith(f.month));
+  if (f.promotion) items = items.filter(i => i.promotion === f.promotion);
+  if (f.topic) items = items.filter(i => i.topic === f.topic);
+  if (f.status) items = items.filter(i => i.status === f.status);
+  if (f.search) {
+    const s = f.search.toLowerCase();
+    items = items.filter(i => (i.hook||'').toLowerCase().includes(s) || (i.keyword||'').toLowerCase().includes(s));
+  }
+  const months = [...new Set(state.items.map(i => i.date.slice(0,7)))].sort();
+
+  return `
+    <div class="section-title">
+      <h1>טבלת שליטה</h1>
+      <button class="btn btn-primary" onclick="openItemDialog(null)">+ הוספת תוכן</button>
+    </div>
+    <div class="filters">
+      <input id="f-search" placeholder="חיפוש בהוק / מילת מפתח" value="${escapeHtml(f.search)}" />
+      <select id="f-month"><option value="">כל החודשים</option>${months.map(m => `<option value="${m}" ${m===f.month?'selected':''}>${m}</option>`).join('')}</select>
+      <select id="f-promotion"><option value="">כל הקידומים</option>${PROMOTIONS.map(p => `<option value="${p}" ${p===f.promotion?'selected':''}>${PROMOTION_META[p].label}</option>`).join('')}</select>
+      <select id="f-topic"><option value="">כל הנושאים</option>${TOPICS.map(t => `<option value="${t}" ${t===f.topic?'selected':''}>${t}</option>`).join('')}</select>
+      <select id="f-status"><option value="">כל הסטטוסים</option>${STATUSES.map(s => `<option value="${s}" ${s===f.status?'selected':''}>${s}</option>`).join('')}</select>
+      <button class="btn btn-sm" onclick="clearFilters()">איפוס</button>
+    </div>
+    <div class="card" style="padding: 0;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>תאריך</th><th>יום</th><th>נושא</th><th>זווית</th><th>סוג</th>
+            <th>הוק</th><th>קידום</th><th>מילת מפתח</th><th>סטטוס</th><th></th>
+          </tr></thead>
+          <tbody>
+          ${items.length === 0 ? `<tr><td colspan="10" class="empty-state">אין תוצאות</td></tr>` :
+            items.map(i => {
+              const d = parseYmd(i.date);
+              return `<tr onclick="openItemDialog('${i.id}')" style="cursor:pointer">
+                <td>${i.date}</td>
+                <td>${DAYS_HE[d.getDay()]}</td>
+                <td>${i.topic}</td>
+                <td>${i.angle}</td>
+                <td>${i.contentType}</td>
+                <td style="max-width:280px; white-space:normal;">${escapeHtml(i.hook)}</td>
+                <td><span class="badge badge-${i.promotion}">${PROMOTION_META[i.promotion].label}</span></td>
+                <td>${escapeHtml(i.keyword)}</td>
+                <td><span class="badge badge-status-${i.status}">${i.status}</span></td>
+                <td><button class="btn btn-sm" onclick="event.stopPropagation(); deleteItem('${i.id}')">מחק</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function clearFilters() { state.filters = { month:'', promotion:'', topic:'', status:'', search:'' }; render(); }
+
+// ---- Day ----
+function renderDay() {
+  const ds = state.selectedDate;
+  const d = parseYmd(ds);
+  const items = state.items.filter(i => i.date === ds).sort((a,b) => (a.reelSlot||99) - (b.reelSlot||99));
+  const strat = DAY_STRATEGY[d.getDay()];
+  const months = [];
+  for (let i = -3; i <= 30; i++) {
+    const dd = new Date(d); dd.setDate(d.getDate() + i);
+    months.push(ymd(dd));
+  }
+
+  return `
+    <div class="section-title">
+      <h1>תכנון יומי</h1>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="date" value="${ds}" onchange="state.selectedDate=this.value; render();" style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface);" />
+        <button class="btn btn-sm" onclick="duplicateDay()">📋 שכפול היום</button>
+        <button class="btn btn-primary" onclick="openItemDialog(null, '${ds}')">+ הוספת ריל</button>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin-bottom: 16px;">${DAYS_HE[d.getDay()]}, ${d.getDate()} ב${MONTHS_HE[d.getMonth()]} ${d.getFullYear()}</p>
+    ${strat ? `<div class="day-strategy">📌 אסטרטגיית היום: <strong>${strat.label}</strong></div>` : '<div class="day-strategy">יום חופשי 🌿</div>'}
+
+    ${items.length === 0
+      ? `<div class="card empty-state">עדיין אין תוכן ליום הזה.<br/><button class="btn btn-primary" style="margin-top:12px;" onclick="openItemDialog(null, '${ds}')">+ הוספת ריל ראשון</button></div>`
+      : `<div class="grid" style="grid-template-columns: 1fr;">${items.map(i => `
+          <div class="card reel-card">
+            <div class="reel-head">
+              <h3>${i.reelSlot ? `ריל ${i.reelSlot}` : i.contentType} · ${i.topic}</h3>
+              <div style="display:flex; gap:6px;">
+                <span class="badge badge-${i.promotion}">${PROMOTION_META[i.promotion].label}</span>
+                <span class="badge badge-status-${i.status}">${i.status}</span>
+                <button class="btn btn-sm" onclick="openItemDialog('${i.id}')">עריכה</button>
+              </div>
+            </div>
+            <div class="row">
+              <div><div class="stat-label">זווית</div><div>${i.angle}</div></div>
+              <div><div class="stat-label">סוג</div><div>${i.contentType}</div></div>
+            </div>
+            <div class="field" style="margin-top:12px;"><label>הוק</label><div>${escapeHtml(i.hook) || '<em style="color:var(--muted)">—</em>'}</div></div>
+            <div class="row">
+              <div class="field"><label>CTA</label><div>${escapeHtml(i.cta) || '—'}</div></div>
+              <div class="field"><label>מילת מפתח</label><div>${escapeHtml(i.keyword) || '—'}</div></div>
+            </div>
+            ${i.notes ? `<div class="field"><label>הערות / B-roll</label><div style="white-space:pre-wrap;">${escapeHtml(i.notes)}</div></div>` : ''}
+          </div>
+        `).join('')}</div>`
+    }
+  `;
+}
+
+function duplicateDay() {
+  const target = prompt('העתקת תוכן ליום (YYYY-MM-DD):', ymd(new Date(parseYmd(state.selectedDate).getTime() + 86400000)));
+  if (!target || !/^\d{4}-\d{2}-\d{2}$/.test(target)) return;
+  const items = state.items.filter(i => i.date === state.selectedDate);
+  items.forEach(i => state.items.push({ ...i, id: uid(), date: target, status: 'רעיון' }));
+  save(); toast(`הועתקו ${items.length} פריטים`); state.selectedDate = target; render();
+}
+
+function deleteItem(id) {
+  if (!confirm('למחוק את הפריט?')) return;
+  state.items = state.items.filter(i => i.id !== id);
+  save(); toast('נמחק'); render();
+}
+
+// ---- Item Dialog ----
+function openItemDialog(id, dateOverride) {
+  const existing = id ? state.items.find(i => i.id === id) : null;
+  const date = dateOverride || (existing && existing.date) || ymd(new Date());
+  const day = parseYmd(date).getDay();
+  const strat = DAY_STRATEGY[day];
+  const item = existing || {
+    id: uid(), date,
+    topic: strat ? strat.topic : 'רעיון',
+    angle: 'פרקטי', contentType: 'ריל',
+    hook: '', promotion: strat ? strat.promotion : 'whatsapp',
+    cta: strat ? PROMOTION_META[strat.promotion].defaultCta : PROMOTION_META.whatsapp.defaultCta,
+    keyword: '',
+    goal: strat ? PROMOTION_META[strat.promotion].defaultGoal : PROMOTION_META.whatsapp.defaultGoal,
+    status: 'רעיון', notes: '', reelSlot: 1,
+  };
+
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>${existing ? 'עריכת תוכן' : 'תוכן חדש'}</h2>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <form id="item-form" onsubmit="saveItem(event, '${item.id}', ${existing ? 'true' : 'false'})">
+          <div class="row">
+            <div class="field"><label>תאריך</label><input name="date" type="date" value="${item.date}" required /></div>
+            <div class="field"><label>ריל מס׳</label>
+              <select name="reelSlot">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${item.reelSlot==n?'selected':''}>ריל ${n}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label>נושא</label><select name="topic">${TOPICS.map(t => `<option ${t===item.topic?'selected':''}>${t}</option>`).join('')}</select></div>
+            <div class="field"><label>זווית</label><select name="angle">${ANGLES.map(a => `<option ${a===item.angle?'selected':''}>${a}</option>`).join('')}</select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>סוג תוכן</label><select name="contentType">${CONTENT_TYPES.map(c => `<option ${c===item.contentType?'selected':''}>${c}</option>`).join('')}</select></div>
+            <div class="field"><label>סטטוס</label><select name="status">${STATUSES.map(s => `<option ${s===item.status?'selected':''}>${s}</option>`).join('')}</select></div>
+          </div>
+          <div class="field"><label>הוק / כותרת</label><textarea name="hook" placeholder="רעיון להוק...">${escapeHtml(item.hook)}</textarea></div>
+          <div class="row">
+            <div class="field"><label>קידום</label>
+              <select name="promotion" onchange="onPromoChange(this)">${PROMOTIONS.map(p => `<option value="${p}" ${p===item.promotion?'selected':''}>${PROMOTION_META[p].label}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>יעד</label><select name="goal">${GOALS.map(g => `<option ${g===item.goal?'selected':''}>${g}</option>`).join('')}</select></div>
+          </div>
+          <div class="field"><label>CTA</label><input name="cta" value="${escapeHtml(item.cta)}" /></div>
+          <div class="field"><label>מילת מפתח</label><input name="keyword" value="${escapeHtml(item.keyword)}" /></div>
+          <div class="field"><label>הערות / רעיון ל-B-roll</label><textarea name="notes">${escapeHtml(item.notes||'')}</textarea></div>
+          <div class="modal-actions">
+            <button type="button" class="btn" onclick="closeModal()">ביטול</button>
+            <button type="submit" class="btn btn-primary">שמירה</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function onPromoChange(sel) {
+  const p = sel.value;
+  const form = sel.closest('form');
+  form.cta.value = PROMOTION_META[p].defaultCta;
+  form.goal.value = PROMOTION_META[p].defaultGoal;
+}
+
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function saveItem(e, id, isExisting) {
+  e.preventDefault();
+  const f = e.target;
+  const data = {
+    id, date: f.date.value, topic: f.topic.value, angle: f.angle.value,
+    contentType: f.contentType.value, hook: f.hook.value, promotion: f.promotion.value,
+    cta: f.cta.value, keyword: f.keyword.value, goal: f.goal.value,
+    status: f.status.value, notes: f.notes.value, reelSlot: Number(f.reelSlot.value),
+  };
+  if (isExisting === true || isExisting === 'true') {
+    state.items = state.items.map(i => i.id === id ? data : i);
+  } else {
+    state.items.push(data);
+  }
+  save(); closeModal(); toast('נשמר'); render();
+}
+
+function attachHandlers() {
+  if (state.route === 'table') {
+    const ids = ['search','month','promotion','topic','status'];
+    ids.forEach(k => {
+      const el = document.getElementById('f-' + k);
+      if (el) el.addEventListener(k === 'search' ? 'input' : 'change', e => {
+        state.filters[k] = e.target.value; render();
+        if (k === 'search') document.getElementById('f-search').focus();
+      });
+    });
+  }
+}
+
+// =========== INIT ===========
+document.querySelectorAll('#nav button').forEach(b => {
+  b.addEventListener('click', () => navigate(b.dataset.route));
+});
+load();
+render();
+</script>
+</body>
+</html>
